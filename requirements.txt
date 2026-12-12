@@ -1,0 +1,10 @@
+# Core (tested with torch 2.15 / torchvision 0.29 on Python 3, CPU smoke test)
+torch>=2.1
+torchvision>=0.16
+numpy
+pandas
+pyyaml
+opencv-python-headless
+matplotlib
+# Optional: only for cutting tracks out of your own Phnom Penh clips
+# ultralytics

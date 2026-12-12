@@ -1,0 +1,25 @@
+# Datasets, footage and crops never go in the repo
+data/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.npz
+*.zip
+# Training outputs and checkpoints
+runs/
+runs_*/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+# Ultralytics weights downloaded by run_tracker.py
+yolo*.pt
+# Python and editor clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
