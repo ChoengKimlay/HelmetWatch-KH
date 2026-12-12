@@ -1,0 +1,46 @@
+# HelmetWatch KH default settings. Override any value on the command line:
+#   python scripts/train.py --config configs/default.yaml --set model.name=cnn_gru train.epochs=20
+
+seed: 42
+device: auto            # auto | cuda | cpu | mps
+
+data:
+  # --- raw HELMET files (only used by scripts/prepare_data.py) ---
+  annotations: data/raw/HELMET/annotation      # folder with the annotation CSVs (or one CSV)
+  videos: data/raw/HELMET/video                 # folder with the clips
+  video_pattern: "{video_id}.mp4"               # ASSUMED file naming, check after download
+  split_file: data/raw/HELMET/data_split.csv
+  split_columns: {video: video_id, split: split} # ASSUMED column names in data_split.csv
+  # Map our standard column names to the names in the annotation files, e.g.
+  # columns: {frame_id: frame, label: class}. Empty means names already match.
+  columns: {}
+  frame_index_base: 1   # ASSUMED: 1 if frame_id starts at 1, 0 if it starts at 0
+  crop_size: 112        # side of each square crop in pixels
+  crop_pad: 0.15        # enlarge each box by 15 % per side so heads are not cut off
+  min_frames: 8         # drop tracks seen in fewer frames
+  # --- prepared crops used for training (one or more folders) ---
+  prepared: [data/prepared/helmet]
+  target: y_all         # y_all (all riders helmeted, primary, chosen Dec 12) | y_driver (driver only)
+  seq_len: 16           # T, frames per clip
+  max_tracks: null      # cap tracks per split for quick experiments
+
+model:
+  name: cnn_lstm        # frame_cnn | cnn_lstm | cnn_gru | r3d
+  pretrained: true      # ImageNet (or Kinetics for r3d) weights
+  hidden: 256
+  layers: 1
+  bidirectional: true
+  dropout: 0.3
+
+train:
+  epochs: 25
+  batch_size: 16
+  lr: 3.0e-4            # head and RNN
+  backbone_lr: 1.0e-4   # CNN, once unfrozen
+  weight_decay: 1.0e-4
+  freeze_backbone_epochs: 2   # train only the head first, then fine-tune everything
+  class_weights: true   # weight the loss by inverse class frequency
+  patience: 6           # early stopping on validation macro F1
+  num_workers: 4
+  amp: true             # mixed precision on CUDA
+  out_dir: runs
